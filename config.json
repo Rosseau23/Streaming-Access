@@ -1,0 +1,9 @@
+{
+  "title": "🎬 Streaming Access",
+  "subtitle": "Generador de mensajes de entrega",
+  "labels": {
+    "perfil": "Perfil",
+    "cuenta": "Cuenta completa"
+  },
+  "template": "*🎬 Streaming Access - {tipo}*\n\n*Nombre:* {nombre}\n*📩 Correo:* {correo}\n*🔑 Contraseña:* {pass}\n\n*‼️ No modificar la suscripción*\n*✔ Listo para usar*"
+}

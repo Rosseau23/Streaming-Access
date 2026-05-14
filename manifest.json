@@ -1,0 +1,26 @@
+{
+  "name": "Mi Panel de Ventas",
+  "short_name": "Ventas",
+  "description": "Generador de mensajes de entrega para servicios de streaming",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#00c853",
+  "background_color": "#111111",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

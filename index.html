@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi Panel de Ventas</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00c853">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ventas">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- Iconos -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-image: url('fondo.png');
+    --primary: #00c853;
+    --accent: #2979ff;
+    --danger: #ff3d00;
+    --card-bg: rgba(20, 20, 25, 0.72);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-muted: #b0b3b8;
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --input-border: rgba(255, 255, 255, 0.12);
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: #ffffff;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(4px) brightness(0.55);
+    transform: scale(1.05);
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.55), rgba(0,0,0,0.75));
+    z-index: -1;
+  }
+
+  body {
+    padding: 24px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Botón instalar PWA */
+  .install-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: auto;
+    padding: 12px 18px;
+    margin: 0;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #00c853, #2979ff);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.4s ease;
+  }
+  .install-btn.show { display: inline-flex; }
+
+  .container { width: 100%; max-width: 560px; }
+
+  header {
+    text-align: center;
+    padding: 18px 12px;
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #00e676, #2979ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    animation: fadeIn 0.5s ease both;
+  }
+
+  .card h2 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  input, select, textarea, button {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border 0.2s, background 0.2s, transform 0.1s;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.10);
+  }
+
+  select option { background: #1a1a1a; color: #fff; }
+
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    border: none;
+    color: white;
+    background: var(--primary);
+    transition: transform 0.1s, filter 0.2s;
+  }
+
+  button:hover { filter: brightness(1.1); }
+  button:active { transform: scale(0.98); }
+  button.copy { background: var(--accent); }
+
+  .button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .button-row > button { flex: 1; min-width: 130px; }
+
+  pre {
+    background: rgba(0, 0, 0, 0.45);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--input-border);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 60px;
+    margin-top: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(0, 200, 83, 0.95);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .toast.error { background: rgba(255, 61, 0, 0.95); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (min-width: 720px) {
+    body { padding: 40px 20px 80px; }
+    header h1 { font-size: 32px; }
+    .container { max-width: 620px; }
+  }
+
+  @media (max-width: 400px) {
+    .card { padding: 18px; }
+    header h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <h1 id="appTitle">🎬 Streaming Access</h1>
+    <p id="appSubtitle">Generador de mensajes de entrega</p>
+  </header>
+
+  <section class="card">
+    <h2>📨 Datos del cliente</h2>
+
+    <input id="name" placeholder="Nombre del cliente">
+    <input id="user" placeholder="Correo">
+    <input id="pass" placeholder="Contraseña">
+
+    <select id="type">
+      <option value="perfil">Perfil</option>
+      <option value="cuenta">Cuenta completa</option>
+    </select>
+
+    <div class="button-row">
+      <button onclick="generate()">Generar mensaje</button>
+      <button class="copy" onclick="copyText()">📋 Copiar</button>
+    </div>
+
+    <h3 style="margin-top:14px; font-size:14px; color:var(--text-muted); font-weight:500;">Resultado:</h3>
+    <pre id="output">Aquí aparecerá el mensaje generado…</pre>
+  </section>
+
+</div>
+
+<button id="installBtn" class="install-btn">📲 Instalar app</button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ============ CONFIG (config.json) ============ */
+  let CONFIG = {
+    title: "🎬 Streaming Access",
+    subtitle: "Generador de mensajes de entrega",
+    template: "*🎬 Streaming Access - {tipo}*\n\n*Nombre:* {nombre}\n*📩 Correo:* {correo}\n*🔑 Contraseña:* {pass}\n\n*‼️ No modificar la suscripción*\n*✔ Listo para usar*",
+    labels: { perfil: "Perfil", cuenta: "Cuenta completa" }
+  };
+
+  // Intenta cargar config.json (si existe)
+  fetch('config.json')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data) {
+        CONFIG = { ...CONFIG, ...data };
+        document.getElementById("appTitle").textContent = CONFIG.title;
+        document.getElementById("appSubtitle").textContent = CONFIG.subtitle;
+        document.title = CONFIG.title.replace(/[^\w\s-]/g, '').trim() || "Streaming Access";
+      }
+    })
+    .catch(() => {});
+
+  /* ============ GENERADOR ============ */
+  function generate() {
+    const n = document.getElementById("name").value.trim();
+    const u = document.getElementById("user").value.trim();
+    const p = document.getElementById("pass").value.trim();
+    const t = document.getElementById("type").value;
+
+    if (!n || !u || !p) {
+      showToast("Completa todos los campos", true);
+      return;
+    }
+
+    const tipo = t === "perfil" ? CONFIG.labels.perfil : CONFIG.labels.cuenta;
+    const text = CONFIG.template
+      .replace(/{nombre}/g, n)
+      .replace(/{correo}/g, u)
+      .replace(/{pass}/g, p)
+      .replace(/{tipo}/g, tipo);
+
+    document.getElementById("output").textContent = text;
+    showToast("Mensaje generado");
+  }
+
+  function copyText() {
+    const text = document.getElementById("output").textContent;
+    if (!text || text.startsWith("Aquí aparecerá")) {
+      showToast("Primero genera un mensaje", true);
+      return;
+    }
+    navigator.clipboard.writeText(text)
+      .then(() => showToast("📋 Mensaje copiado"))
+      .catch(() => showToast("Error al copiar", true));
+  }
+
+  /* ============ TOAST ============ */
+  let toastTimer;
+  function showToast(msg, isError = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.toggle("error", isError);
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  /* ============ PWA: SERVICE WORKER ============ */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("sw.js")
+        .then((reg) => console.log("[PWA] Service Worker registrado:", reg.scope))
+        .catch((err) => console.warn("[PWA] Error al registrar SW:", err));
+    });
+  }
+
+  /* ============ PWA: BOTÓN INSTALAR ============ */
+  let deferredPrompt = null;
+  const installBtn = document.getElementById("installBtn");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.classList.add("show");
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      showToast("✅ App instalada");
+    }
+    deferredPrompt = null;
+    installBtn.classList.remove("show");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installBtn.classList.remove("show");
+    showToast("🎉 App instalada correctamente");
+  });
+
+  // Ocultar botón si ya está instalada
+  if (window.matchMedia("(display-mode: standalone)").matches) {
+    installBtn.style.display = "none";
+  }
+</script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7f7b0fd8732c4326aae4b9d58d5c514a","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
